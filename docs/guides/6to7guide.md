@@ -60,6 +60,33 @@ server.get('GET', '/example/:userId/:secretToken', (req, res, next) => {}))
 server.get('GET', '/example/*', (req, res, next) => {}))
 ```
 
+Matching is resolved by the radix tree using a fixed specificity order
+(static segment, then parametric segment, then wildcard), so for a fixed route
+table the same request always reaches the same route regardless of the order
+in which routes were registered, across restarts and instances. A deeper, more
+specific prefix always wins over a shorter prefix.
+
+A parameter value that itself contains `/` must use a catch-all rather than a
+single-segment `:name`. The bare wildcard captures the full remainder under
+`req.params['*']`:
+
+```js
+server.get('/files/*', (req, res, next) => {
+  // GET /files/a/b/c -> req.params['*'] === 'a/b/c'
+});
+```
+
+Restify also accepts a named catch-all suffix `/:name*`, which registers the
+same wildcard node and exposes the complete capture under the named parameter
+as well:
+
+```js
+server.get('/files/:path*', (req, res, next) => {
+  // GET /files/a/b/c          -> req.params.path === 'a/b/c'
+  // GET /files/folder%2Ffile -> req.params.path === 'folder/file'
+});
+```
+
 Regular expression routes are supported as well, but pay attention, RegExp are
 very expensive in term of performance!
 

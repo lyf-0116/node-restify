@@ -144,6 +144,8 @@
   },
   "license": "MIT",
   "scripts": {
-    "test": "make prepush"
+    "test": "make prepush",
+    "test:router-hardening": "nodeunit test/routerHardening.test.js",
+    "bench:router": "node --expose-gc bench/router-hardening-stress.js"
   }
 }
